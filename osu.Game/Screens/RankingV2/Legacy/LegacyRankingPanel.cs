@@ -84,7 +84,13 @@ namespace osu.Game.Screens.RankingV2.Legacy
             [
                 new Sprite
                 {
-                    Texture = skin.GetTexture(@"ranking-panel"),
+                    // Some legacy skins use a very large `ranking-panel`
+                    // texture to skin stable's online ranking page. We do not
+                    // reimplement stable's online ranking page, so crop the
+                    // texture to makes things feel less broken for users of
+                    // such skins.
+                    Texture = skin.GetTexture(@"ranking-panel")?.WithMaximumSize(
+                        new Vector2(float.PositiveInfinity, useNewLayout ? 666f : 694f), Anchor.TopLeft),
                 },
                 scoreText = new LegacySpriteText(LegacyFont.Score)
                 {
