@@ -12,6 +12,7 @@ using osu.Framework.Extensions.LocalisationExtensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Effects;
+using osu.Framework.Graphics.Primitives;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Localisation;
@@ -80,11 +81,21 @@ namespace osu.Game.Screens.RankingV2.Legacy
             // https://github.com/peppy/osu-stable-reference/blob/6b3838c41c4b8005cadf7db0b503ae967776d9f9/osu!/GameModes/Ranking/Ranking.cs#L395
             int row4Offset = useNewLayout ? 20 : 8;
 
+            // Some legacy skins use a very large `ranking-panel`
+            // texture to skin stable's online ranking page. We do not
+            // reimplement stable's online ranking page, so crop the
+            // texture to makes things feel less broken for users of
+            // such skins.
+            var rawRankingPanel = skin.GetTexture(@"ranking-panel");
+            float rankingPanelHeight = MathF.Min(rawRankingPanel?.DisplayHeight ?? 1f, useNewLayout ? 666f : 694f);
+            var rankingPanel = rawRankingPanel?.Crop(new RectangleF(0f, 0f, 1f, rankingPanelHeight / rawRankingPanel.DisplayHeight), Axes.Both);
+            rankingPanel?.ScaleAdjust = rawRankingPanel?.ScaleAdjust ?? 1f;
+
             InternalChildren =
             [
                 new Sprite
                 {
-                    Texture = skin.GetTexture(@"ranking-panel"),
+                    Texture = rankingPanel,
                 },
                 scoreText = new LegacySpriteText(LegacyFont.Score)
                 {
