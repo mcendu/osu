@@ -109,7 +109,7 @@ namespace osu.Game.Skinning
             string getFrameName(int frameIndex) => $"{componentName}{animationSeparator}{frameIndex}";
         }
 
-        public static Texture WithMaximumSize(this Texture texture, Vector2 maxSize)
+        public static Texture WithMaximumSize(this Texture texture, Vector2 maxSize, Anchor origin = Anchor.Centre)
         {
             if (texture.DisplayWidth <= maxSize.X && texture.DisplayHeight <= maxSize.Y)
                 return texture;
@@ -120,13 +120,24 @@ namespace osu.Game.Skinning
             // textures with weird aspect ratios.
             float newWidth = Math.Min(texture.Width, maxSize.X);
             float newHeight = Math.Min(texture.Height, maxSize.Y);
+            float x = 0;
+            float y = 0;
 
-            var croppedTexture = texture.Crop(new RectangleF(
-                texture.Width / 2f - newWidth / 2f,
-                texture.Height / 2f - newHeight / 2f,
-                newWidth,
-                newHeight
-            ));
+            if (origin.HasFlag(Anchor.x0))
+                x = 0;
+            else if (origin.HasFlag(Anchor.x1))
+                x = texture.Width / 2f - newWidth / 2f;
+            else if (origin.HasFlag(Anchor.x2))
+                x = texture.Width - newWidth;
+
+            if (origin.HasFlag(Anchor.y0))
+                y = 0;
+            else if (origin.HasFlag(Anchor.y1))
+                y = texture.Height / 2f - newHeight / 2f;
+            else if (origin.HasFlag(Anchor.y2))
+                y = texture.Height - newHeight;
+
+            var croppedTexture = texture.Crop(new RectangleF(x, y, newWidth, newHeight));
 
             croppedTexture.ScaleAdjust = texture.ScaleAdjust;
             return croppedTexture;
